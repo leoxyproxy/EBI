@@ -1,0 +1,36 @@
+# Folder
+.claude
+.cursor/
+.opencode
+.gemini
+.gocache
+.qiu
+baseline/
+dist
+node_modules
+target
+
+# Logs
+log
+*.csv
+
+# ai files
+GEMINI.md
+roadmap.md
+
+# other
+.vscode/*
+!.vscode/extensions.json
+.idea
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*.tsbuildinfo
+
+tmp
+cross-platform.md
+leoxy
+!test/server/leoxy
+*.env
