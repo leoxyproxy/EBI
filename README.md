@@ -9,7 +9,7 @@
   <p>
     <a href="#quick-start">Quick Start</a> ·
     <a href="docs/configuration.md">Configuration</a> ·
-    <a href="docs/leoxy.md">Documentation</a> ·
+    <a href="docs/README.md">Documentation</a> ·
     <a href="security.md">Security</a>
   </p>
 </div>
