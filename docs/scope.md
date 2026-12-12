@@ -2,15 +2,15 @@
 
 EBI is a lightweight, development-focused container runtime. Docker remains the solution for final production deployment. EBI does **not** implement the Docker Engine API or Docker Compose.
 
-The seven development phases are unchanged. The table lists only requirements **added** to existing phases. Nothing below is implemented yet; Phase 1 is the only phase in progress.
+The seven development phases are unchanged. The table lists only requirements **added** to existing phases. Phases 1-6 are implemented as specified (see [phase1.md](phase1.md), [phase234.md](phase234.md) and [phase5-6.md](phase5-6.md)); the additions for Phases 2, 5, 6 and 7 below are **not implemented yet**, in particular OCI image support.
 
 | Phase | Added requirement |
 |---|---|
 | 1 Process isolation | Probe-based feature detection (`ebi doctor`); WSL2 awareness. **Done.** |
-| 2 Filesystem isolation | Container root filesystems come from OCI images (details below), in addition to a local rootfs directory. |
-| 3 Resource management | Per-container runtime overhead (memory, CPU) is measured and kept as a design constraint. |
-| 5 Management API | Image operations: pull, list, inspect, remove. Containers reference an image by name or digest. |
-| 6 EBI Desktop | An Images view (list, pull with progress, remove) alongside the five listed screens. |
+| 2 Filesystem isolation | Container root filesystems come from OCI images (details below), in addition to a local rootfs directory. **Only the rootfs directory and OverlayFS layering are done; OCI pull and storage are pending.** |
+| 3 Resource management | Per-container runtime overhead (memory, CPU) is measured and kept as a design constraint. (Baseline below; Phase 2-4 code has not been re-measured.) |
+| 5 Management API | Image operations: pull, list, inspect, remove. Containers reference an image by name or digest. **Not implemented (needs OCI support).** |
+| 6 EBI Desktop | An Images view (list, pull with progress, remove) alongside the five listed screens. **Not implemented (needs OCI support).** |
 | 7 Testing and docs | Benchmarks for 10, 50 and 100 concurrent containers (start latency, memory and CPU per container, teardown). Report what the environment does not permit instead of skipping it. |
 
 ## OCI image support (Phase 2)
