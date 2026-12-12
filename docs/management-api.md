@@ -1,4 +1,4 @@
-# Phase 5: management API
+# Management API
 
 - **Processes.** Every running container has its own detached monitor (`ebi monitor`) that holds the container's lock, runs it, and records `state.json` and the log. The API server (`ebi api`) is stateless: it can exit or restart and containers keep running (tested). A server is started on demand by `ebi bridge` / `ebi call` and exits after 10 idle minutes, so there is no permanent background service.
 - **Protocol.** Newline-delimited JSON over a Unix socket. The server sends `{"hello":"ebi-api","protocol":1,...}` first. Requests `{"id","method","params"}`, responses `{"id","result"}` or `{"id","error":{"code","message"}}`. Requests are answered concurrently and matched by id. Parameters are decoded strictly: unknown fields and trailing data are errors. Limits: 1 MiB per request, 16 requests in flight per connection, 32 connections, 2 minutes per request.

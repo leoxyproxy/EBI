@@ -1,4 +1,4 @@
-# Phase 1: process isolation
+# Process isolation
 
 Binary: `ebi`. See also [scope.md](scope.md) and [wsl2.md](wsl2.md).
 

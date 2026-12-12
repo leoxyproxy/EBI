@@ -1,4 +1,4 @@
-# Phase 3: cgroups v2
+# Resource management with cgroups v2
 
 ```
 ebi run --cpus 0.5 --memory 128m --pids-limit 64 [--stats] -- COMMAND

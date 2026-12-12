@@ -1,13 +1,13 @@
 # EBI documentation
 
-## Runtime phases
+## Runtime
 
-- [Phase 1: process isolation](phase1.md)
-- [Phase 2: filesystem isolation](phase2.md)
-- [Phase 3: cgroups v2](phase3.md)
-- [Phase 4: networking](phase4.md)
-- [Phase 5: management API](phase5.md)
-- [Phase 6: EBI Desktop](phase6.md)
+- [Process isolation](process-isolation.md)
+- [Filesystem isolation](filesystem-isolation.md)
+- [Resource management](cgroups-v2.md)
+- [Networking](networking.md)
+- [Management API](management-api.md)
+- [EBI Desktop](desktop.md)
 
 ## Cross-cutting documentation
 

@@ -1,4 +1,4 @@
-# Phase 2: filesystem isolation
+# Filesystem isolation
 
 ```
 ebi run --rootfs DIR [--data-dir DIR] [-e KEY=VAL] -- COMMAND

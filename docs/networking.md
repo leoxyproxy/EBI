@@ -1,4 +1,4 @@
-# Phase 4: networking
+# Networking
 
 ```
 ebi run --network host|none|bridge [-p [hostip:]hostport:containerport]

@@ -2,7 +2,7 @@
 
 EBI is a lightweight, development-focused container runtime. Docker remains the solution for final production deployment. EBI does **not** implement the Docker Engine API or Docker Compose.
 
-The seven development phases are unchanged. The table lists only requirements **added** to existing phases. Phases 1-6 are implemented as specified (see [phase1.md](phase1.md), [phase2.md](phase2.md), [phase3.md](phase3.md), [phase4.md](phase4.md), [phase5.md](phase5.md) and [phase6.md](phase6.md)); the additions for Phases 2, 5, 6 and 7 below are **not implemented yet**, in particular OCI image support.
+The seven development phases are unchanged. The table lists only requirements **added** to existing phases. The existing runtime and desktop capabilities are described in [process isolation](process-isolation.md), [filesystem isolation](filesystem-isolation.md), [resource management](cgroups-v2.md), [networking](networking.md), [management API](management-api.md) and [EBI Desktop](desktop.md); the additions for Phases 2, 5, 6 and 7 below are **not implemented yet**, in particular OCI image support.
 
 | Phase | Added requirement |
 |---|---|

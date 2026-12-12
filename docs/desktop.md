@@ -1,4 +1,4 @@
-# Phase 6: EBI Desktop
+# EBI Desktop
 
 Screens: Dashboard, Containers (list, create, start, stop, delete, inspect), Container Details (configuration, state, processes, live resources, filesystem, network), Logs (live follow, filter, stream and tail selection, top/bottom), Settings (connection, defaults for new containers, theme, runtime status from `runtime.features`). Dark and light themes. All data comes from the Go runtime; an unreachable runtime shows an error, not sample data. Screenshots of the real app against real containers are in `docs/screenshots/`.
 
