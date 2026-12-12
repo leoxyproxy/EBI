@@ -10,14 +10,36 @@ import (
 	"os"
 	"os/exec"
 	"os/signal"
+	"strings"
 	"syscall"
+	"time"
 
+	"ebi/internal/filesystem"
 	"ebi/internal/namespaces"
+	"ebi/internal/network"
 )
 
+// Additional descriptors inherited by init.
+const ControlFD = 5 // parent <-> init control socket (netconfig, dial requests)
+
+// Stages reported for the network and filesystem setup. Filesystem stages
+// come from filesystem.StageError.
+const (
+	StageNetLoopback = "network-loopback"
+	StageNetConfig   = "network-config"
+)
+
+const defaultPath = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
+type stringList []string
+
+func (s *stringList) String() string     { return strings.Join(*s, ",") }
+func (s *stringList) Set(v string) error { *s = append(*s, v); return nil }
+
 // RunInit is the hidden `ebi init` stage. It runs as PID 1 inside the new
-// namespaces, finishes the setup, starts the workload as its child, forwards
-// signals, reaps orphans and returns the exit code to use.
+// namespaces, finishes the setup (hostname, mounts, network, root filesystem),
+// starts the workload as its child, forwards signals, reaps orphans and
+// returns the exit code to use.
 func RunInit(args []string) int {
 	if os.Getpid() != 1 || os.Getenv(InitEnv) != "1" {
 		fmt.Fprintln(os.Stderr, "ebi: 'init' is internal and must not be run directly")
@@ -25,18 +47,25 @@ func RunInit(args []string) int {
 	}
 	os.Unsetenv(InitEnv) // do not leak into the workload
 
-	if !fdValid(StatusFD) || !fdValid(LifelineFD) {
-		fmt.Fprintln(os.Stderr, "ebi init: missing status/lifeline descriptors")
-		return ExitRuntimeFailure
+	for _, fd := range []int{StatusFD, LifelineFD, ControlFD} {
+		if !fdValid(fd) {
+			fmt.Fprintln(os.Stderr, "ebi init: missing status/lifeline/control descriptors")
+			return ExitRuntimeFailure
+		}
+		// The workload must not inherit any of them.
+		syscall.CloseOnExec(fd)
 	}
-	// The workload must not inherit either pipe end.
-	syscall.CloseOnExec(StatusFD)
-	syscall.CloseOnExec(LifelineFD)
 	status := os.NewFile(StatusFD, "status")
 	lifeline := os.NewFile(LifelineFD, "lifeline")
+	ctlFile := os.NewFile(ControlFD, "control")
 
 	fs_ := flag.NewFlagSet("init", flag.ContinueOnError)
 	hostname := fs_.String("hostname", "", "")
+	netMode := fs_.String("net", "host", "")
+	rootfs := fs_.String("rootfs", "", "")
+	ctrDir := fs_.String("ctr-dir", "", "")
+	var userEnv stringList
+	fs_.Var(&userEnv, "env", "")
 	if err := fs_.Parse(args); err != nil {
 		return fail(status, StageHostname, err, ExitRuntimeFailure)
 	}
@@ -54,11 +83,64 @@ func RunInit(args []string) int {
 	if err := namespaces.MakeMountsPrivate(); err != nil {
 		return fail(status, StageMountPrivate, err, ExitRuntimeFailure)
 	}
-	if err := namespaces.MountProc(); err != nil {
+
+	// Network (inside the new network namespace, if any).
+	var ctl *network.InitControl
+	var ownIP string
+	if *netMode != "host" {
+		var err error
+		if ctl, err = network.NewInitControl(ctlFile); err != nil {
+			return fail(status, StageNetConfig, err, ExitRuntimeFailure)
+		}
+		if err := network.ConfigureLoopback(); err != nil {
+			return fail(status, StageNetLoopback, err, ExitRuntimeFailure)
+		}
+		if *netMode == "bridge" {
+			err := ctl.ReceiveNetConfig(20*time.Second, func(c network.NetConfig) error {
+				ownIP = c.IP
+				return network.ApplyNetConfig(c)
+			})
+			if err != nil {
+				return fail(status, StageNetConfig, err, ExitRuntimeFailure)
+			}
+		}
+	}
+
+	// Filesystem.
+	if *rootfs != "" {
+		if *ctrDir == "" {
+			return fail(status, "rootfs-overlay", errors.New("--rootfs needs --ctr-dir"), ExitRuntimeFailure)
+		}
+		err := filesystem.Setup(filesystem.Config{Rootfs: *rootfs, Layout: filesystem.LayoutAt(*ctrDir)})
+		if err != nil {
+			stage := "rootfs"
+			var se *filesystem.StageError
+			if errors.As(err, &se) {
+				stage = se.Stage
+			}
+			return fail(status, stage, err, ExitRuntimeFailure)
+		}
+	} else if err := namespaces.MountProc(); err != nil {
 		return fail(status, StageMountProc, err, ExitRuntimeFailure)
 	}
 
-	path, err := exec.LookPath(argv[0])
+	// Environment: a rootfs container gets a clean one instead of the host's.
+	env := os.Environ()
+	if *rootfs != "" {
+		env = []string{"PATH=" + defaultPath, "HOME=/root", "HOSTNAME=" + *hostname}
+		if t := os.Getenv("TERM"); t != "" {
+			env = append(env, "TERM="+t)
+		}
+	}
+	env = append(env, userEnv...)
+	os.Clearenv()
+	for _, kv := range env {
+		if k, v, ok := strings.Cut(kv, "="); ok {
+			os.Setenv(k, v)
+		}
+	}
+
+	path, err := exec.LookPath(argv[0]) // resolved inside the container's root
 	if err != nil {
 		code := ExitCannotInvoke
 		if errors.Is(err, exec.ErrNotFound) || errors.Is(err, fs.ErrNotExist) {
@@ -95,6 +177,11 @@ func RunInit(args []string) int {
 		io.Copy(io.Discard, lifeline)
 		syscall.Kill(pid, syscall.SIGKILL)
 	}()
+
+	// Port forwarding: dial targets inside the container's network namespace.
+	if ctl != nil {
+		go ctl.ServeDial(func(host string) bool { return host == "127.0.0.1" || (ownIP != "" && host == ownIP) })
+	}
 
 	for sig := range sigc {
 		if sig == syscall.SIGCHLD {

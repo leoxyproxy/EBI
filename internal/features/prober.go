@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"ebi/internal/namespaces"
+	"ebi/internal/network"
 )
 
 // Prober runs probes. Zero-valued fields take production defaults from
@@ -105,6 +106,16 @@ func (p *Prober) Run(ctx context.Context, names []string) Report {
 		rep.Features = append(rep.Features, r)
 	}
 	return rep
+}
+
+// Require probes the named features and returns an error unless all of them
+// are supported. `ebi run` uses it with exactly the features its flags need.
+func (p *Prober) Require(ctx context.Context, names ...string) error {
+	rep := p.Run(ctx, names)
+	for i := range rep.Features {
+		rep.Features[i].Required = true
+	}
+	return rep.Err()
 }
 
 // eval runs a probe once per Run; dependent probes share results.
@@ -362,6 +373,11 @@ func (p *Prober) cgroupDelegation(ctx context.Context) Result {
 			Reason: "created a child cgroup but cannot read its cgroup.controllers: " + err.Error()}
 	}
 	if m := missingControllers(string(data)); len(m) > 0 {
+		if avail, err := os.ReadFile(filepath.Join(parent, "cgroup.controllers")); err == nil && len(missingControllers(string(avail))) == 0 &&
+			syscall.Access(filepath.Join(parent, "cgroup.subtree_control"), 2) == nil {
+			return Result{State: Unknown, Reason: fmt.Sprintf("%s offers %s but does not enable them for child cgroups; `ebi run` enables them by moving itself into a leaf cgroup, which only works if no other process shares %s",
+				parent, strings.Join(neededControllers, ", "), parent)}
+		}
 		return Result{State: Unsupported, Remediation: fix,
 			Reason: fmt.Sprintf("child cgroup under %s lacks controllers: %s (has: %s)", parent, strings.Join(m, ", "), strings.TrimSpace(string(data)))}
 	}
@@ -382,6 +398,16 @@ func (p *Prober) seccomp(ctx context.Context) Result {
 }
 
 func (p *Prober) veth(ctx context.Context) Result {
-	return Result{State: Unknown,
-		Reason: "not probed until Phase 4: linking a container to the host network needs privileges in the host network namespace or a helper such as slirp4netns or pasta"}
+	err := network.Probe()
+	if err == nil {
+		return Result{State: Supported, Reason: "created and removed a veth pair and a bridge in the host network namespace"}
+	}
+	r := Result{State: Unsupported, Reason: err.Error(), Errno: errnoOf(err)}
+	if errors.Is(err, syscall.EPERM) || errors.Is(err, syscall.EACCES) || strings.Contains(err.Error(), "not permitted") {
+		r.Remediation = "creating veth pairs and bridges needs CAP_NET_ADMIN in the host network namespace: run with --allow-root " +
+			"(elevated privileges). Rootless runs support --network none (isolated, loopback only) with port forwarding"
+	} else {
+		r.Remediation = "the kernel needs CONFIG_VETH and CONFIG_BRIDGE"
+	}
+	return r
 }

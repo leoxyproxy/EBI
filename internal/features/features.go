@@ -109,6 +109,15 @@ func (e *UnavailableError) Error() string {
 	return b.String()
 }
 
+// Brief is a one-line summary for status notes.
+func (e *UnavailableError) Brief() string {
+	var parts []string
+	for _, r := range e.Results {
+		parts = append(parts, r.Name+": "+r.Reason)
+	}
+	return strings.Join(parts, "; ")
+}
+
 // Err returns an *UnavailableError if a required feature is not supported.
 func (r Report) Err() error {
 	if u := r.Unavailable(); len(u) > 0 {
