@@ -7,14 +7,6 @@
   <p>EBI runs containers natively on Linux and through WSL2 on Windows. It focuses on simplicity, efficient resource usage, and a smooth developer experience.</p>
 
   <p>
-    <a href="https://github.com/LX-2v/Leoxy/releases"><img src="https://img.shields.io/badge/release-v1.16.0-blue" alt="Release v1.16.0" /></a>
-    <a href="./LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-blue.svg" alt="License Apache 2.0" /></a>
-    <a href="https://github.com/LX-2v/Leoxy/actions/workflows/ci.yml"><img src="https://github.com/LX-2v/Leoxy/actions/workflows/ci.yml/badge.svg" alt="CI status" /></a>
-    <a href="https://go.dev/dl/"><img src="https://img.shields.io/badge/Go-1.27.4-00ADD8?logo=go" alt="Go version 1.27.4" /></a>
-    <a href="https://hub.docker.com/r/mohamed0699/leoxy"><img src="https://img.shields.io/docker/pulls/mohamed0699/leoxy" alt="Docker pulls" /></a>
-  </p>
-
-  <p>
     <a href="#quick-start">Quick Start</a> ·
     <a href="docs/configuration.md">Configuration</a> ·
     <a href="docs/leoxy.md">Documentation</a> ·
