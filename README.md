@@ -29,7 +29,10 @@ ebi doctor [--json] [--data-dir DIR]
 | Platform | Execution |
 |---|---|
 | Linux | Native Linux execution |
-| Windows | Linux container execution through WSL2 |
+| Windows | Run EBI inside WSL2; the native Windows build reports that Linux is required |
+| macOS | Native CLI build and unsupported-platform smoke test; container execution is not supported |
+
+On Windows and macOS, the Linux runtime packages and their tests are excluded from native builds. Run the runtime and its full test suite on Linux or inside WSL2.
 
 ## Build and Test
 
