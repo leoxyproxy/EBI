@@ -1,3 +1,5 @@
+//go:build linux
+
 // Package cgroups implements per-container resource limits and statistics on
 // the cgroup v2 unified hierarchy.
 package cgroups

@@ -1,3 +1,5 @@
+//go:build linux
+
 // Package namespaces holds the Linux namespace configuration and the
 // in-namespace setup steps used by EBI.
 package namespaces

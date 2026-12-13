@@ -1,3 +1,5 @@
+//go:build linux
+
 // Package features detects, by attempting the real operation, which kernel
 // features EBI can use in the current environment. Nothing is inferred from
 // the environment's name (for example "WSL2"): the name only tailors the

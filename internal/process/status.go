@@ -1,3 +1,5 @@
+//go:build linux
+
 // Package process implements the in-namespace init supervisor and the
 // protocol it uses to report to the parent.
 package process

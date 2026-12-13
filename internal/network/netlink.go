@@ -1,3 +1,5 @@
+//go:build linux
+
 // Package network implements container networking with a small hand-written
 // rtnetlink client (no dependencies): network namespaces, veth pairs, a
 // bridge, addresses and routes, plus userspace TCP port forwarding.

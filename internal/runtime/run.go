@@ -1,3 +1,5 @@
+//go:build linux
+
 // Package runtime orchestrates a foreground container run from the host side.
 package runtime
 

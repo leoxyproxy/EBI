@@ -1,5 +1,7 @@
 // Integration tests for Phase 5: the management API driving real containers
 // through `ebi call`, `ebi bridge` and the monitor processes.
+//go:build linux
+
 package tests
 
 import (

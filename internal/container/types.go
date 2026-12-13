@@ -1,3 +1,5 @@
+//go:build linux
+
 // Package container manages persistent, API-created containers: their
 // configuration and state on disk, their lifecycle (create, start, stop,
 // delete), logs, statistics and inspection.

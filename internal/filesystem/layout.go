@@ -1,3 +1,5 @@
+//go:build linux
+
 // Package filesystem implements container root filesystems: validation of the
 // user-supplied rootfs, the per-container OverlayFS layout (read-only lower
 // layer plus a writable upper layer), mounting, pivot_root and cleanup.

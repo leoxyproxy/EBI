@@ -1,3 +1,5 @@
+//go:build linux
+
 // Package api implements EBI's local management API: newline-delimited JSON
 // requests and responses over a Unix domain socket, restricted to the user who
 // runs the server. The same stream can be relayed over stdio (see Bridge) so a
