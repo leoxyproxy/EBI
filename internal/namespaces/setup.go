@@ -27,7 +27,7 @@ func MakeMountsPrivate() error {
 // MountProc mounts a fresh procfs that reflects the new PID namespace.
 func MountProc() error {
 	flags := uintptr(syscall.MS_NOSUID | syscall.MS_NODEV | syscall.MS_NOEXEC)
-	if err := syscall.Mount("proc", "/proc", "proc", flags, ""); err != nil {
+	if err := syscall.Mount("proc", "/proc", "proc", flags, "subset=pid"); err != nil {
 		return fmt.Errorf("mount proc: %w", err)
 	}
 	return nil
