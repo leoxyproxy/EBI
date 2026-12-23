@@ -181,7 +181,7 @@ func (p *Prober) runChild(ctx context.Context, flags uintptr, mode string, args 
 	cmd.SysProcAttr = namespaces.SysProcAttrFlags(flags|syscall.CLONE_NEWUSER, os.Getuid(), os.Getgid())
 	var out bytes.Buffer
 	cmd.Stdout = &out
-	if err := cmd.Start(); err != nil {
+	if err := namespaces.Start(cmd); err != nil {
 		o := outcome{Message: "clone failed: " + err.Error()}
 		var errno syscall.Errno
 		if errors.As(err, &errno) {

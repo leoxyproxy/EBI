@@ -284,7 +284,7 @@ func Run(opts Options) (int, error) {
 	signal.Notify(sigc, syscall.SIGINT, syscall.SIGTERM, syscall.SIGHUP)
 	defer signal.Stop(sigc)
 
-	if err := cmd.Start(); err != nil {
+	if err := namespaces.Start(cmd); err != nil {
 		statusW.Close()
 		lifeR.Close()
 		ctlChild.Close()
